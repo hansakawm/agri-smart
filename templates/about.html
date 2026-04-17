@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <p class="section-label">Project Info</p>
+    <h1>About AgriSmart</h1>
+    <p style="font-size:17px; color:var(--text-mid); max-width:580px; margin-top:10px;">
+      A final year Data Science project combining machine learning crop recommendation
+      with deep learning plant disease detection.
+    </p>
+  </div>
+</div>
+
+<div class="container" style="padding-top:56px; padding-bottom:80px;">
+
+  <div style="display:grid; grid-template-columns:2fr 1fr; gap:48px; align-items:start;">
+
+    <div>
+      <h2 style="margin-bottom:20px;">The Problem</h2>
+      <p style="margin-bottom:16px;">
+        Most farmers in tropical and developing regions still rely on experience and guesswork
+        when choosing crops. Microclimate variation — even within the same village — can make
+        a well-suited crop fail completely in the wrong spot.
+      </p>
+      <p style="margin-bottom:16px;">
+        On top of that, disease diagnosis is slow. By the time a farmer notices something wrong
+        and gets expert advice, the damage is done.
+      </p>
+      <p>
+        AgriSmart addresses both problems in one web-based platform — no agriculture degree required.
+      </p>
+
+      <hr class="divider">
+
+      <h2 style="margin-bottom:20px;">Datasets</h2>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; align-items:flex-start; gap:16px;">
+          
+          <div>
+            <h3 style="margin-bottom:6px;">Crop Recommendation Dataset</h3>
+            <div class="badge badge-green" style="margin-bottom:10px;">Kaggle · Atharva Ingle</div>
+            <p style="font-size:14px; margin-bottom:10px;">
+              2,200 records across 22 crop types. Each record contains N, P, K values,
+              temperature, humidity, soil pH, and rainfall — all the inputs this system uses.
+            </p>
+            <a href="https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset" target="_blank" class="btn btn-secondary btn-sm">
+              View on Kaggle →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:flex-start; gap:16px;">
+
+          <div>
+            <h3 style="margin-bottom:6px;">PlantVillage Disease Dataset</h3>
+            <div class="badge badge-earth" style="margin-bottom:10px;">Kaggle · Emmarex</div>
+            <p style="font-size:14px; margin-bottom:10px;">
+              54,000+ labelled leaf images across 14 crop species and 38 disease classes
+              (including healthy). Used to train the CNN disease detection model.
+            </p>
+            <a href="https://www.kaggle.com/datasets/emmarex/plantdisease" target="_blank" class="btn btn-secondary btn-sm">
+              View on Kaggle →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <h2 style="margin-bottom:20px;">Tech Stack</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="card" style="padding:16px;">
+          <p style="font-size:12px; color:var(--text-mute); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">Frontend</p>
+          <p style="font-weight:500; font-size:15px;">HTML · CSS · JavaScript</p>
+        </div>
+        <div class="card" style="padding:16px;">
+          <p style="font-size:12px; color:var(--text-mute); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">Backend</p>
+          <p style="font-weight:500; font-size:15px;">Python · Flask</p>
+        </div>
+        <div class="card" style="padding:16px;">
+          <p style="font-size:12px; color:var(--text-mute); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">ML (Crop)</p>
+          <p style="font-weight:500; font-size:15px;">Scikit-learn · Random Forest</p>
+        </div>
+        <div class="card" style="padding:16px;">
+          <p style="font-size:12px; color:var(--text-mute); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">DL (Disease)</p>
+          <p style="font-weight:500; font-size:15px;">PyTorch · EfficientNet · OpenCV</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="card" style="background:var(--green-50); border-color:var(--green-200);">
+        <h3 style="margin-bottom:16px;">Project Details</h3>
+        <table style="width:100%; font-size:14px; border-collapse:collapse;">
+          <tr><td style="color:var(--text-mute); padding:8px 0; border-bottom:1px solid var(--warm-gray);">Student</td><td style="font-weight:500; padding:8px 0; border-bottom:1px solid var(--warm-gray);">W.M Hansaka Weerasekara</td></tr>
+          <tr><td style="color:var(--text-mute); padding:8px 0; border-bottom:1px solid var(--warm-gray);">ID</td><td style="font-weight:500; padding:8px 0; border-bottom:1px solid var(--warm-gray);">E201578</td></tr>
+          <tr><td style="color:var(--text-mute); padding:8px 0; border-bottom:1px solid var(--warm-gray);">Supervisor</td><td style="font-weight:500; padding:8px 0; border-bottom:1px solid var(--warm-gray);">Ms. Ishani Gunaratne</td></tr>
+          <tr><td style="color:var(--text-mute); padding:8px 0; border-bottom:1px solid var(--warm-gray);">Module</td><td style="font-weight:500; padding:8px 0; border-bottom:1px solid var(--warm-gray);">CS6P05ES</td></tr>
+          <tr><td style="color:var(--text-mute); padding:8px 0;">University</td><td style="font-weight:500; padding:8px 0;">London Metropolitan (via ESOFT)</td></tr>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin-bottom:12px; font-size:1rem;">Quick Links</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="{{ url_for('crop_recommendation') }}" class="btn btn-primary btn-sm" style="justify-content:center;">Crop Advisor</a>
+          <a href="{{ url_for('disease_detection') }}" class="btn btn-earth btn-sm" style="justify-content:center;">Disease Scan</a>
+          <a href="https://github.com/" target="_blank" class="btn btn-secondary btn-sm" style="justify-content:center;">GitHub Repo</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

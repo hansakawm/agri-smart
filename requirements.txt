@@ -1,0 +1,32 @@
+# ─── Web Framework ────────────────────────────────
+flask==3.0.3
+flask-cors==4.0.1
+
+# ─── Data Science ─────────────────────────────────
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+joblib==1.4.2
+
+# ─── Deep Learning (CUDA 12.x for RTX 3050) ───────
+# Install PyTorch with CUDA support separately:
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch
+torchvision
+torchaudio
+
+# ─── Image Processing ─────────────────────────────
+opencv-python==4.10.0.84
+Pillow==10.4.0
+
+# ─── Data Visualisation ───────────────────────────
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# ─── Dataset Loading ──────────────────────────────
+kagglehub==0.3.4
+datasets==2.21.0
+
+# ─── Utilities ────────────────────────────────────
+python-dotenv==1.0.1
+tqdm==4.66.5

@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% block title %}Crop Advisor{% endblock %}
+
+{% block extra_css %}
+<style>
+  .advisor-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 32px;
+    align-items: start;
+    padding-top: 40px;
+  }
+
+  .form-panel {
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+  }
+
+  .results-panel {
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    position: sticky;
+    top: calc(var(--nav-height) + 24px);
+  }
+
+  .param-group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+    font-weight: 500;
+    padding: 16px 0 10px;
+    border-top: 1px solid var(--warm-gray);
+    margin-top: 8px;
+  }
+
+  .param-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .param-card {
+    background: var(--green-50);
+    border: 1.5px solid var(--green-100);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .param-card label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green-600);
+    margin-bottom: 6px;
+  }
+
+  .param-card input {
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--green-800);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 0;
+  }
+
+  .param-card .unit {
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 4px;
+  }
+
+  .param-card:focus-within {
+    border-color: var(--green-400);
+    background: #fff;
+  }
+
+  /* Result items */
+  .crop-result {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--warm-gray);
+    margin-bottom: 10px;
+    transition: all var(--transition);
+    cursor: default;
+  }
+
+  .crop-result.top { border-color: var(--green-400); background: var(--green-50); }
+
+  .crop-emoji { font-size: 28px; }
+
+  .crop-info { flex: 1; }
+  .crop-name { font-size: 15px; font-weight: 500; color: var(--green-800); }
+  .crop-score { font-size: 12px; color: var(--text-mute); }
+
+  .crop-pct {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--green-600);
+    font-weight: 600;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-mute);
+  }
+
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* Tooltip-like range helper */
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-mute);
+    margin-top: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .advisor-layout { grid-template-columns: 1fr; }
+    .results-panel { position: static; }
+    .param-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <p class="section-label">Module 1</p>
+    <h1>Crop Advisor</h1>
+    <p style="font-size:17px; color:var(--text-mid); max-width:560px; margin-top:10px;">
+      Enter your microclimate and soil conditions below. The ML model will return
+      the most suitable crops ranked by confidence score.
+    </p>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+  <div class="advisor-layout">
+
+    <!-- ── Input Form ── -->
+    <div class="form-panel">
+      <h3 style="margin-bottom:4px;">Field Parameters</h3>
+      <p style="font-size:14px; color:var(--text-mute); margin-bottom:20px;">
+        All 7 parameters are required. Values outside normal ranges will be flagged.
+      </p>
+
+      <form id="cropForm">
+
+        <!-- Soil Nutrients -->
+        <p class="param-group-title" style="border-top:none; padding-top:0;">Soil Nutrients</p>
+        <div class="param-grid">
+          <div class="param-card">
+            <label for="nitrogen">Nitrogen (N)</label>
+            <input type="number" id="nitrogen" name="N" placeholder="90" min="0" max="200" required>
+            <div class="range-row">
+              <span>Typical: 0–200</span>
+              <span class="badge badge-green" id="n-badge" style="display:none; padding:2px 6px; font-size:10px;"></span>
+            </div>
+          </div>
+          <div class="param-card">
+            <label for="phosphorus">Phosphorus (P)</label>
+            <input type="number" id="phosphorus" name="P" placeholder="42" min="0" max="200" required>
+            <div class="range-row"><span>Typical: 0–200</span></div>
+          </div>
+          <div class="param-card">
+            <label for="potassium">Potassium (K)</label>
+            <input type="number" id="potassium" name="K" placeholder="43" min="0" max="200" required>
+            <div class="range-row"><span>Typical: 0–200</span></div>
+          </div>
+        </div>
+
+        <!-- Climate -->
+        <p class="param-group-title">Climate Conditions</p>
+        <div class="param-grid">
+          <div class="param-card">
+            <label for="temperature">Temperature</label>
+            <input type="number" id="temperature" name="temperature" placeholder="25.0" min="0" max="50" step="0.1" required>
+            <div class="range-row"><span>°C · 0–50</span></div>
+          </div>
+          <div class="param-card">
+            <label for="humidity">Humidity</label>
+            <input type="number" id="humidity" name="humidity" placeholder="80" min="0" max="100" step="0.1" required>
+            <div class="range-row"><span>% · 0–100</span></div>
+          </div>
+          <div class="param-card">
+            <label for="rainfall">Rainfall</label>
+            <input type="number" id="rainfall" name="rainfall" placeholder="200" min="0" max="500" step="0.1" required>
+            <div class="range-row"><span>mm · 0–500</span></div>
+          </div>
+        </div>
+
+        <!-- Soil -->
+        <p class="param-group-title">Soil Properties</p>
+        <div style="max-width:220px;">
+          <div class="param-card">
+            <label for="ph">Soil pH</label>
+            <input type="number" id="ph" name="ph" placeholder="6.5" min="0" max="14" step="0.01" required>
+            <div class="range-row">
+              <span>0–14</span>
+              <span id="ph-label" style="font-size:11px; color:var(--green-600); font-weight:500;"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset examples -->
+        <p class="param-group-title">Quick Presets</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('rice')">🌾 Rice field</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('coffee')">☕ Coffee farm</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('maize')">🌽 Maize field</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadPreset('clear')">✕ Clear</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; font-size:16px; padding:16px;">
+          Get Crop Recommendations
+        </button>
+
+      </form>
+    </div>
+
+    <!-- ── Results Panel ── -->
+    <div class="results-panel" id="resultsPanel">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+        <h3 style="font-size:1.1rem;">Recommendations</h3>
+        <span class="badge badge-green" id="result-badge" style="display:none;">Ready</span>
+      </div>
+
+      <div id="resultsContent">
+        <div class="empty-state">
+          <p style="font-size:14px;">Fill in your field parameters<br>and press <strong>Get Recommendations</strong>.</p>
+        </div>
+      </div>
+
+      <div id="resultFooter" style="display:none; margin-top:20px; padding-top:16px; border-top:1px solid var(--warm-gray);">
+        <p style="font-size:12px; color:var(--text-mute); line-height:1.6;">
+          Predictions are based on the Kaggle Crop Recommendation dataset.
+          Always confirm with local agricultural guidance.
+        </p>
+        <a href="{{ url_for('results') }}" class="btn btn-secondary btn-sm" style="margin-top:12px; width:100%; justify-content:center;">
+          View full report →
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ─── Preset data ────────────────────────────
+  const presets = {
+    rice:   { N:80, P:40, K:40, temperature:25, humidity:82, ph:6.5, rainfall:220 },
+    coffee: { N:101, P:28, K:29, temperature:25, humidity:58, ph:6.8, rainfall:150 },
+    maize:  { N:77, P:48, K:22, temperature:22, humidity:65, ph:6.2, rainfall:90  },
+  };
+
+  function loadPreset(name) {
+    if (name === 'clear') {
+      document.getElementById('cropForm').reset();
+      document.getElementById('ph-label').textContent = '';
+      return;
+    }
+    const p = presets[name];
+    if (!p) return;
+    document.getElementById('nitrogen').value    = p.N;
+    document.getElementById('phosphorus').value  = p.P;
+    document.getElementById('potassium').value   = p.K;
+    document.getElementById('temperature').value = p.temperature;
+    document.getElementById('humidity').value    = p.humidity;
+    document.getElementById('ph').value          = p.ph;
+    document.getElementById('rainfall').value    = p.rainfall;
+    updatePhLabel(p.ph);
+    showToast('Recommendations ready!', 'success');
+      document.getElementById('resultFooter').style.display = 'block';
+      showToast('Recommendations ready!', 'success');
+      saveToHistory('crop', { input: formData, crops: crops });
+      console.log('History entries:', window._agriHistory.length);
+  }
+
+  // ─── pH label ───────────────────────────────
+  function updatePhLabel(val) {
+    const label = document.getElementById('ph-label');
+    const v = parseFloat(val);
+    if (isNaN(v)) { label.textContent = ''; return; }
+    if      (v < 4)  label.textContent = 'Very acidic';
+    else if (v < 6)  label.textContent = 'Acidic';
+    else if (v < 7)  label.textContent = 'Neutral';
+    else if (v < 8)  label.textContent = 'Alkaline';
+    else             label.textContent = 'Very alkaline';
+  }
+
+  document.getElementById('ph').addEventListener('input', e => updatePhLabel(e.target.value));
+
+  // ─── Crop emoji map ──────────────────────────
+  const cropData = {
+    rice:        { icon: '🌾', label: 'Rice' },
+    maize:       { icon: '🌽', label: 'Maize' },
+    chickpea:    { icon: '🫘', label: 'Chickpea' },
+    kidneybeans: { icon: '🫘', label: 'Kidney Beans' },
+    pigeonpeas:  { icon: '🫘', label: 'Pigeon Peas' },
+    mothbeans:   { icon: '🫘', label: 'Moth Beans' },
+    mungbean:    { icon: '🫘', label: 'Mung Bean' },
+    blackgram:   { icon: '🫘', label: 'Black Gram' },
+    lentil:      { icon: '🫘', label: 'Lentil' },
+    pomegranate: { icon: '🍎', label: 'Pomegranate' },
+    banana:      { icon: '🍌', label: 'Banana' },
+    mango:       { icon: '🥭', label: 'Mango' },
+    grapes:      { icon: '🍇', label: 'Grapes' },
+    watermelon:  { icon: '🍉', label: 'Watermelon' },
+    muskmelon:   { icon: '🍈', label: 'Muskmelon' },
+    apple:       { icon: '🍏', label: 'Apple' },
+    orange:      { icon: '🍊', label: 'Orange' },
+    papaya:      { icon: '🍈', label: 'Papaya' },
+    coconut:     { icon: '🥥', label: 'Coconut' },
+    cotton:      { icon: '🌿', label: 'Cotton' },
+    jute:        { icon: '🌿', label: 'Jute' },
+    coffee:      { icon: '☕', label: 'Coffee' },
+  };
+
+  function getCropData(name) {
+    const key = name.toLowerCase().replace(/\s+/g, '');
+    return cropData[key] || { icon: '🌱', label: name };
+  }
+
+  // ─── Form submit ────────────────────────────
+  document.getElementById('cropForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = {
+      N:           parseFloat(document.getElementById('nitrogen').value),
+      P:           parseFloat(document.getElementById('phosphorus').value),
+      K:           parseFloat(document.getElementById('potassium').value),
+      temperature: parseFloat(document.getElementById('temperature').value),
+      humidity:    parseFloat(document.getElementById('humidity').value),
+      ph:          parseFloat(document.getElementById('ph').value),
+      rainfall:    parseFloat(document.getElementById('rainfall').value),
+    };
+
+    const panel = document.getElementById('resultsPanel');
+    const content = document.getElementById('resultsContent');
+
+    // Loading state
+    content.innerHTML = `
+      <div style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:40px 0;">
+        <div class="spinner"></div>
+        <p style="font-size:14px; color:var(--text-mute);">Analysing field conditions…</p>
+      </div>
+    `;
+
+    try {
+      const result = await apiPost('/api/recommend-crop', formData);
+
+      // ── When model is ready, result.crops = [{name, confidence}, ...]
+      // ── For now: show stub state with fake demo data
+      const crops = result.crops || [
+        { name: 'Rice',    confidence: 94.3 },
+        { name: 'Jute',    confidence: 76.1 },
+        { name: 'Cotton',  confidence: 61.8 },
+        { name: 'Maize',   confidence: 45.2 },
+        { name: 'Lentil',  confidence: 31.7 },
+      ];
+
+      content.innerHTML = '';
+      document.getElementById('result-badge').style.display = 'flex';
+
+      crops.forEach((crop, i) => {
+        const { icon, label } = getCropData(crop.name);
+        const div = document.createElement('div');
+        div.className = 'crop-result' + (i === 0 ? ' top' : '');
+        div.innerHTML = `
+          <div class="crop-icon-wrap">${icon}</div>
+          <div class="crop-info">
+            <div class="crop-name">${label}${i === 0 ? ' <span class="badge badge-green" style="font-size:10px;"><i class="ph ph-star"></i> Best match</span>' : ''}</div>
+            <div class="crop-score">Suitability score</div>
+            <div class="progress-bar" style="margin-top:6px; height:5px;">
+              <div class="progress-fill" style="width:0%" data-target="${crop.confidence}"></div>
+            </div>
+          </div>
+          <span class="crop-pct">${crop.confidence.toFixed(1)}%</span>
+        `;
+        content.appendChild(div);
+        // animate bars
+        setTimeout(() => {
+          div.querySelector('.progress-fill').style.width = crop.confidence + '%';
+        }, 100 + i * 60);
+      });
+
+      // Show stub warning if model not yet deployed
+      if (result.status === 'stub') {
+        const warn = document.createElement('div');
+        warn.className = 'alert alert-warning';
+        warn.style.marginTop = '16px';
+        warn.style.fontSize = '13px';
+        warn.innerHTML = '⚙️ Model not yet trained — showing demo data. Run <code>train_crop_model.py</code> first.';
+        content.appendChild(warn);
+      }
+
+      document.getElementById('resultFooter').style.display = 'block';
+      showToast('Recommendations ready!', 'success');
+
+    } catch (err) {
+      content.innerHTML = `
+        <div class="alert alert-error">
+          ⚠️ Could not reach the API. Make sure Flask is running on port 5000.
+        </div>
+      `;
+    }
+  });
+</script>
+{% endblock %}

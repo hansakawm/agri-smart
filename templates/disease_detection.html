@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% block title %}Disease Scan{% endblock %}
+
+{% block extra_css %}
+<style>
+  .scan-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 32px;
+    align-items: start;
+    padding-top: 40px;
+  }
+
+  .upload-panel, .detection-panel {
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+  }
+
+  .detection-panel {
+    position: sticky;
+    top: calc(var(--nav-height) + 24px);
+  }
+
+  /* Upload zone */
+  .upload-area {
+    border: 2px dashed var(--green-200);
+    border-radius: var(--radius-lg);
+    padding: 56px 32px;
+    text-align: center;
+    background: var(--green-50);
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+  }
+
+  .upload-area:hover,
+  .upload-area.drag-over {
+    border-color: var(--green-400);
+    background: var(--green-100);
+  }
+
+  .upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-area .icon-upload { font-size: 56px; margin-bottom: 12px; }
+  .upload-area h3 { color: var(--green-800); margin-bottom: 8px; }
+  .upload-area p { font-size: 14px; color: var(--text-mute); }
+
+  /* Preview */
+  .image-preview {
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--warm-gray);
+    display: none;
+  }
+
+  /* Supported crops grid */
+  .crop-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .crop-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: var(--warm-gray);
+    color: var(--text-mid);
+  }
+
+  /* Detection result */
+  .detection-result {
+    display: none;
+  }
+
+  .result-disease-card {
+    background: var(--earth-50, #faf5ed);
+    border: 1.5px solid var(--earth-200, #d9bc88);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .result-disease-card.healthy {
+    background: var(--green-50);
+    border-color: var(--green-200);
+  }
+
+  .disease-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .disease-name {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--green-800);
+  }
+
+  .confidence-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--green-600);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .confidence-circle .pct {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .confidence-circle .ci-label {
+    font-size: 9px;
+    color: var(--green-100);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .treatment-box {
+    background: #fffbf0;
+    border: 1px solid #f0d89a;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .treatment-box strong {
+    display: block;
+    color: var(--earth-600, #7a5428);
+    margin-bottom: 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Tips section */
+  .tip-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--warm-gray);
+    font-size: 14px;
+    color: var(--text-mid);
+  }
+
+  .tip-row:last-child { border-bottom: none; }
+  .tip-icon { font-size: 18px; flex-shrink: 0; }
+
+  @media (max-width: 900px) {
+    .scan-layout { grid-template-columns: 1fr; }
+    .detection-panel { position: static; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <p class="section-label">Module 2</p>
+    <h1>Disease Scan</h1>
+    <p style="font-size:17px; color:var(--text-mid); max-width:560px; margin-top:10px;">
+      Upload a photo of a plant leaf. The CNN model will identify the disease class
+      and give you a treatment suggestion — in seconds.
+    </p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="scan-layout">
+
+    <!-- ── Upload Panel ── -->
+    <div class="upload-panel">
+      <h3 style="margin-bottom:4px;">Upload Leaf Image</h3>
+      <p style="font-size:14px; color:var(--text-mute); margin-bottom:24px;">
+        Accepts JPG, PNG, WEBP. Clear, well-lit photos give better results.
+      </p>
+
+      <!-- Drag and Drop Zone -->
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="fileInput" accept="image/*">
+        <i class="ph ph-leaf" style="font-size:56px; color:var(--green-400); display:block; margin-bottom:12px;"></i>
+        <h3>Drop your image here</h3>
+        <p>or click to browse files</p>
+        <p style="margin-top:10px; font-size:12px;">JPG · PNG · WEBP · max 16MB</p>
+      </div>
+
+      <!-- Preview (shown after file selected) -->
+      <div id="previewArea" style="display:none; margin-top:20px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <p style="font-size:14px; font-weight:500; color:var(--green-800);" id="fileName">image.jpg</p>
+          <button class="btn btn-secondary btn-sm" onclick="resetUpload()">✕ Remove</button>
+        </div>
+        <img id="imagePreview" class="image-preview" alt="Preview">
+        <button class="btn btn-earth" id="scanBtn" style="width:100%; justify-content:center; margin-top:16px; font-size:15px; padding:14px;">
+          🔍 Scan for Disease
+        </button>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Supported Crops -->
+      <div>
+        <p style="font-size:13px; font-weight:500; color:var(--text-mid); margin-bottom:8px;">
+          Supported in PlantVillage dataset:
+        </p>
+        <div class="crop-chips">
+          <span class="crop-chip">🍅 Tomato</span>
+          <span class="crop-chip">🥔 Potato</span>
+          <span class="crop-chip">🫑 Pepper</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- Photo Tips -->
+      <div>
+        <p style="font-size:13px; font-weight:500; color:var(--text-mid); margin-bottom:12px;">
+          Tips for better accuracy:
+        </p>
+        <div class="tip-row"><span>Take photos in good natural light — avoid shadows on the leaf.</span></div>
+        <div class="tip-row"><span>Focus on the affected area. Include both healthy and diseased parts if possible.</span></div>
+        <div class="tip-row"><span>Fill most of the frame with the leaf — avoid too much background.</span></div>
+        <div class="tip-row"><span>A standard smartphone camera is more than enough.</span></div>
+      </div>
+    </div>
+
+    <!-- ── Detection Panel ── -->
+    <div class="detection-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+        <h3 style="font-size:1.1rem;">Detection Result</h3>
+        <span class="badge badge-earth" id="det-badge" style="display:none;">Complete</span>
+      </div>
+
+      <!-- Empty state -->
+      <div id="detectionEmpty">
+        <div style="text-align:center; padding:48px 20px; color:var(--text-mute);">
+          <div style="font-size:56px; margin-bottom:16px;">🔬</div>
+          <p style="font-size:14px; line-height:1.6;">
+            Upload a leaf image and press<br><strong>Scan for Disease</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="detectionLoading" style="display:none;">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:40px 0;">
+          <div class="spinner" style="width:48px; height:48px;"></div>
+          <p style="font-size:14px; color:var(--text-mute);">Processing image…</p>
+          <p style="font-size:12px; color:var(--text-mute);">CNN feature extraction in progress</p>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="detection-result" id="detectionResult">
+
+        <div class="result-disease-card" id="diseaseCard">
+          <div class="disease-header">
+            <div>
+              <p style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-mute); margin-bottom:4px;" id="cropLabel">Tomato</p>
+              <p class="disease-name" id="diseaseName">Early Blight</p>
+            </div>
+            <div class="confidence-circle" id="confCircle">
+              <span class="pct" id="confPct">88%</span>
+              <span class="ci-label">confidence</span>
+            </div>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="confBar" style="width:0%"></div>
+          </div>
+
+          <div class="treatment-box" id="treatmentBox">
+            <strong>💊 Treatment Advice</strong>
+            <span id="treatmentText"></span>
+          </div>
+        </div>
+
+        <!-- Stub warning -->
+        <div class="alert alert-warning" id="detStubWarn" style="font-size:13px; display:none;">
+          ⚙️ CNN model not yet trained — showing demo result. Run <code>train_disease_model.py</code> first.
+        </div>
+
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--warm-gray);">
+          <p style="font-size:12px; color:var(--text-mute); line-height:1.6; margin-bottom:12px;">
+            Predictions are based on the PlantVillage dataset.
+            Confirm with an agricultural officer before treatment.
+          </p>
+          <button class="btn btn-secondary btn-sm" onclick="resetUpload()" style="width:100%; justify-content:center;">
+            ↺ Scan another image
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const uploadArea  = document.getElementById('uploadArea');
+  const fileInput   = document.getElementById('fileInput');
+  const previewArea = document.getElementById('previewArea');
+  const imagePreview = document.getElementById('imagePreview');
+
+  // ─── Drag and drop ───────────────────────────
+  uploadArea.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+  });
+
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) {
+      showToast('Please upload an image file.', 'error');
+      return;
+    }
+    document.getElementById('fileName').textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      imagePreview.src = e.target.result;
+      imagePreview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    uploadArea.style.display = 'none';
+    previewArea.style.display = 'block';
+  }
+
+  function resetUpload() {
+    fileInput.value = '';
+    imagePreview.src = '';
+    imagePreview.style.display = 'none';
+    uploadArea.style.display = 'block';
+    previewArea.style.display = 'none';
+    document.getElementById('detectionEmpty').style.display = 'block';
+    document.getElementById('detectionLoading').style.display = 'none';
+    document.getElementById('detectionResult').style.display = 'none';
+    document.getElementById('det-badge').style.display = 'none';
+  }
+
+  // ─── Treatment map ──────────────────────────
+  const treatments = {
+    'Early Blight':    'Apply copper-based fungicide. Remove infected lower leaves. Avoid overhead irrigation.',
+    'Late Blight':     'Apply systemic fungicide (e.g. metalaxyl). Destroy severely infected plants to prevent spread.',
+    'Leaf Mold':       'Improve airflow. Apply mancozeb or chlorothalonil fungicide. Reduce humidity.',
+    'Bacterial Spot':  'Use copper-based bactericide. Avoid working with plants when wet.',
+    'Healthy':         'No action needed. Plant appears healthy. Continue normal care.',
+  };
+
+  // ─── Scan button ────────────────────────────
+  document.getElementById('scanBtn').addEventListener('click', async () => {
+    if (!fileInput.files[0] && !imagePreview.src) {
+      showToast('Please upload an image first.', 'error');
+      return;
+    }
+
+    document.getElementById('detectionEmpty').style.display   = 'none';
+    document.getElementById('detectionLoading').style.display = 'block';
+    document.getElementById('detectionResult').style.display  = 'none';
+
+    try {
+      let result;
+      if (fileInput.files[0]) {
+        const formData = new FormData();
+        formData.append('image', fileInput.files[0]);
+        result = await apiPost('/api/detect-disease', formData, true);
+      } else {
+        result = { status: 'stub' };
+      }
+
+      // Demo result (replace with actual API response when model is ready)
+      const demo = {
+        crop:       'Tomato',
+        disease:    'Early Blight',
+        confidence: 88.4,
+      };
+
+      const data = (result.disease) ? result : demo;
+
+      document.getElementById('cropLabel').textContent   = data.crop || 'Unknown crop';
+      document.getElementById('diseaseName').textContent = data.disease || 'Unknown';
+      document.getElementById('confPct').textContent     = Math.round(data.confidence) + '%';
+      document.getElementById('treatmentText').textContent = treatments[data.disease] || 'Consult an agricultural expert for treatment guidance.';
+
+      const isHealthy = data.disease === 'Healthy';
+      document.getElementById('diseaseCard').className = 'result-disease-card' + (isHealthy ? ' healthy' : '');
+
+      document.getElementById('detectionLoading').style.display = 'none';
+      document.getElementById('detectionResult').style.display  = 'block';
+      document.getElementById('det-badge').style.display        = 'flex';
+
+      // animate confidence bar
+      setTimeout(() => {
+        document.getElementById('confBar').style.width = data.confidence + '%';
+      }, 100);
+
+      // Show stub warning
+      if (result.status === 'stub') {
+        document.getElementById('detStubWarn').style.display = 'flex';
+      }
+
+      showToast('Scan complete!', 'success');
+      saveToHistory('disease', {
+        crop:       result.crop       || 'Unknown',
+        disease:    result.disease    || 'Unknown',
+        confidence: result.confidence || 0,
+        treatment:  result.treatment  || 'No treatment info available.'
+      });
+
+    } catch(err) {
+      console.error('Disease scan error:', err);
+      document.getElementById('detectionLoading').style.display = 'none';
+      document.getElementById('detectionEmpty').style.display   = 'block';
+      document.getElementById('detectionEmpty').innerHTML = `
+        <div class="alert alert-error">
+          <i class="ph ph-warning"></i> Error: ${err.message}
+        </div>
+      `;
+    }
+  });
+</script>
+{% endblock %}

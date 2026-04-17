@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ─── Hero ─────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--nav-height) + 40px) 0 80px;
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, var(--green-100) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 64px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    color: var(--green-800);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    margin-bottom: 20px;
+  }
+
+  .hero h1 span {
+    color: var(--green-400);
+  }
+
+  .hero-desc {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 36px;
+    max-width: 480px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--warm-gray);
+  }
+
+  .hero-stat-item {}
+  .hero-stat-num {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--green-600);
+    font-weight: 600;
+    display: block;
+  }
+  .hero-stat-text {
+    font-size: 13px;
+    color: var(--text-mute);
+  }
+
+  /* ─── Visual panel ──────────────────────── */
+  .hero-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .visual-card {
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform var(--transition);
+  }
+
+  .visual-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .visual-card.featured { grid-column: 1 / -1; background: var(--green-800); border-color: var(--green-800); }
+  .visual-card.featured h3, .visual-card.featured p { color: var(--green-50); }
+  .visual-card.featured .badge-tag { background: var(--green-600); color: var(--green-50); }
+
+  .badge-tag {
+    display: inline-flex;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: var(--green-100);
+    color: var(--green-800);
+    padding: 3px 8px;
+    border-radius: 100px;
+    width: fit-content;
+    margin-bottom: 4px;
+  }
+
+  .visual-card h3 {
+    font-size: 1rem;
+    color: var(--green-800);
+  }
+
+  .visual-card p {
+    font-size: 13px;
+    color: var(--text-mute);
+    line-height: 1.5;
+  }
+
+  .visual-card .icon-lg {
+    font-size: 32px;
+    margin-bottom: 4px;
+  }
+
+  /* ─── Features grid ─────────────────────── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  /* ─── Module highlight section ──────────── */
+  .module-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 56px 0;
+    border-bottom: 1px solid var(--warm-gray);
+  }
+
+  .module-row:last-child { border-bottom: none; }
+
+  .module-row.reversed > div:first-child { order: 2; }
+  .module-row.reversed > div:last-child  { order: 1; }
+
+  .module-preview {
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .module-preview.earth {
+    background: var(--earth-50, #faf5ed);
+    border-color: var(--earth-200, #d9bc88);
+  }
+
+  /* ─── Animate on scroll ─────────────────── */
+  .animate-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .animate-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .features-grid { grid-template-columns: 1fr; }
+    .module-row { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ──────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+
+        <h1>
+          Smart Farming<br>
+          Starts with<br>
+          <span>Better Data</span>
+        </h1>
+        <p class="hero-desc">
+          Get crop recommendations based on your local microclimate — soil nutrients,
+          temperature, humidity — and scan plant leaves for early disease detection. All in one place.
+        </p>
+        <div class="hero-actions">
+          <a href="{{ url_for('crop_recommendation') }}" class="btn btn-primary btn-lg">
+            Recommend a Crop
+          </a>
+          <a href="{{ url_for('disease_detection') }}" class="btn btn-secondary btn-lg">
+            Scan for Disease
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">22</span>
+            <span class="hero-stat-text">Crop types</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">38</span>
+            <span class="hero-stat-text">Disease classes</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">~98%</span>
+            <span class="hero-stat-text">Target accuracy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-card featured">
+          <div class="badge-tag">AI Recommendation</div>
+          <br>
+          <h3>Best match: Rice</h3>
+          <p>Nitrogen 82 · pH 6.7 · Rainfall 220mm · 94.3% confidence</p>
+        </div>
+        <div class="visual-card">
+          <div class="badge-tag">Disease Scan</div>
+          <br>
+          <h3>Leaf Blight</h3>
+          <p>Detected · 91% confidence</p>
+        </div>
+        <div class="visual-card">
+          <div class="badge-tag">Microclimate</div>
+          <br>
+          <h3>25°C · 82% RH</h3>
+          <p>Optimal for tropical crops</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────── -->
+<section class="section" style="background:#fff;">
+  <div class="container">
+    <div style="text-align:center; max-width:600px; margin:0 auto 56px;">
+      <p class="section-label">What it does</p>
+      <h2>Two problems. One platform.</h2>
+      <p style="margin-top:12px; font-size:17px;">
+        Most tools solve either crop selection or disease detection — not both.
+        AgriSmart connects these decisions in a single workflow.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="card animate-in">
+        <br><br>
+        <h3>Microclimate Awareness</h3>
+        <p>
+          Uses your exact N, P, K levels, temperature, humidity, pH, and rainfall
+          — not generic regional averages.
+        </p>
+      </div>
+      <div class="card animate-in" style="transition-delay:0.1s">
+        <br><br>
+        <h3>Machine Learning Models</h3>
+        <p>
+          Crop recommendation powered by Random Forest trained on 2,200+ records.
+          Consistently above 97% accuracy in validation.
+        </p>
+      </div>
+      <div class="card animate-in" style="transition-delay:0.2s">
+        <br><br>
+        <h3>CNN Disease Detection</h3>
+        <p>
+          Upload a leaf photo. A convolutional neural network classifies the disease
+          from 38 classes across multiple crops.
+        </p>
+      </div>
+      <div class="card animate-in" style="transition-delay:0.3s">
+        <br><br>
+        <h3>Treatment Suggestions</h3>
+        <p>
+          Every detected disease comes with basic treatment and prevention advice —
+          no agricultural expert required.
+        </p>
+      </div>
+      <div class="card animate-in" style="transition-delay:0.4s">
+        <br><br>
+        <h3>Built for Small Farms</h3>
+        <p>
+          Designed with smallholder farmers in mind. Simple interface, no technical
+          background needed.
+        </p>
+      </div>
+      <div class="card animate-in" style="transition-delay:0.5s">
+        <br><br>
+        <h3>Ranked Results</h3>
+        <p>
+          Crop recommendations are ranked by suitability score with confidence
+          percentages shown clearly.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Module Highlights ──────────────────────────────── -->
+<section class="section">
+  <div class="container">
+
+    <!-- Crop Recommendation -->
+    <div class="module-row">
+      <div>
+        <p class="section-label">Module 1</p>
+        <h2>Crop Recommendation</h2>
+        <p style="font-size:16px; margin-top:16px; margin-bottom:24px;">
+          Enter 7 parameters about your field — soil nutrients (N, P, K), temperature,
+          humidity, soil pH, and rainfall. The ML model returns a ranked list of the
+          most suitable crops for those exact conditions.
+        </p>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:28px;">
+          <li style="display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-mid);">
+            <span style="color:var(--green-400)">✓</span> Dataset: Kaggle Crop Recommendation (2,200 records, 22 crops)
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-mid);">
+            <span style="color:var(--green-400)">✓</span> Algorithm: Random Forest / Gradient Boosting
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-mid);">
+            <span style="color:var(--green-400)">✓</span> Output: Top-5 ranked crops with confidence scores
+          </li>
+        </ul>
+        <a href="{{ url_for('crop_recommendation') }}" class="btn btn-primary">
+          Try the Crop Advisor →
+        </a>
+      </div>
+      <div class="module-preview">
+        <div>
+          <p class="section-label" style="margin-bottom:4px;">Sample Output</p>
+          <p style="font-size:13px; color:var(--text-mute);">N:80 P:45 K:40 · 26°C · 80% RH · pH 6.5 · 200mm</p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div id="demo-bars"></div>
+        </div>
+        <a href="{{ url_for('crop_recommendation') }}" class="btn btn-secondary btn-sm" style="width:fit-content">
+          See full results →
+        </a>
+      </div>
+    </div>
+
+    <!-- Disease Detection -->
+    <div class="module-row reversed">
+      <div>
+        <p class="section-label">Module 2</p>
+        <h2>Disease Detection</h2>
+        <p style="font-size:16px; margin-top:16px; margin-bottom:24px;">
+          Take a photo of a crop leaf and upload it. The CNN model processes the image
+          and identifies the disease class — or confirms the plant is healthy.
+          Treatment advice is shown instantly.
+        </p>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:28px;">
+          <li style="display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-mid);">
+            <span style="color:var(--green-400)">✓</span> Dataset: PlantVillage (54,000+ images, 38 classes)
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-mid);">
+            <span style="color:var(--green-400)">✓</span> Model: EfficientNet / ResNet (Transfer Learning)
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-mid);">
+            <span style="color:var(--green-400)">✓</span> Output: Disease name, confidence, treatment guide
+          </li>
+        </ul>
+        <a href="{{ url_for('disease_detection') }}" class="btn btn-earth">
+          Scan a Leaf →
+        </a>
+      </div>
+      <div class="module-preview earth">
+        <div>
+          <p class="section-label" style="margin-bottom:4px; color:var(--earth-600);">Sample Detection</p>
+        </div>
+        <div style="text-align:center; padding:20px 0;">
+          <!-- <div style="font-size:72px; margin-bottom:12px;">🍃</div> -->
+          <img src="{{ url_for('static', filename='disease_sample.webp') }}" alt="Sample Leaf" style="max-width:100%; border-radius:8px; margin-bottom:12px;">
+          <div class="badge badge-earth" style="margin:0 auto 8px; width:fit-content;">Tomato · Early Blight</div>
+          <p style="font-size:13px; color:var(--text-mute);">Confidence: 88.4%</p>
+        </div>
+        <div class="alert alert-warning" style="font-size:13px;">
+          Apply copper-based fungicide. Remove infected lower leaves.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────── -->
+<section class="section" style="background: var(--green-800); text-align:center;">
+  <div class="container">
+    <h2 style="color:#fff; margin-bottom:16px;">Ready to try it?</h2>
+    <p style="color:var(--green-200); font-size:17px; margin-bottom:32px; max-width:480px; margin-left:auto; margin-right:auto;">
+      Enter your field conditions or upload a leaf image to get an instant, data-driven recommendation.
+    </p>
+    <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+      <a href="{{ url_for('crop_recommendation') }}" class="btn btn-lg" style="background:#fff; color:var(--green-800);">
+        Crop Advisor
+      </a>
+      <a href="{{ url_for('disease_detection') }}" class="btn btn-lg btn-secondary" style="border-color:var(--green-400); color:var(--green-200);">
+        Disease Scan
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Render demo confidence bars on homepage
+  const demoBars = document.getElementById('demo-bars');
+  if (demoBars) {
+    const crops = [
+      { name: 'Rice', pct: 94.3 },
+      { name: 'Jute', pct: 76.1 },
+      { name: 'Cotton', pct: 61.8 },
+    ];
+    crops.forEach(c => renderConfidenceBar(c.name, c.pct, demoBars));
+  }
+</script>
+{% endblock %}

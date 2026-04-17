@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+
+{% block extra_css %}
+<style>
+  .results-layout {
+    padding-top: 40px;
+    padding-bottom: 80px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--green-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .stat-info .stat-num {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-600);
+    line-height: 1;
+  }
+
+  .stat-info .stat-label {
+    font-size: 13px;
+    color: var(--text-mute);
+    margin-top: 4px;
+  }
+
+  /* History items */
+  .history-item {
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .history-item:hover { box-shadow: var(--shadow-sm); }
+
+  .history-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .history-icon.crop    { background: var(--green-50); }
+  .history-icon.disease { background: var(--earth-50, #faf5ed); }
+
+  .history-body { flex: 1; min-width: 0; }
+
+  .history-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--green-800);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .history-meta {
+    font-size: 13px;
+    color: var(--text-mute);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .history-time {
+    font-size: 12px;
+    color: var(--text-mute);
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .crop-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .crop-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    color: var(--green-800);
+    font-weight: 500;
+  }
+
+  .crop-pill.top {
+    background: var(--green-600);
+    color: #fff;
+    border-color: var(--green-600);
+  }
+
+  .empty-history {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-mute);
+    background: #fff;
+    border: 1px solid var(--warm-gray);
+    border-radius: var(--radius-xl);
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1.5px solid var(--warm-gray);
+    background: #fff;
+    color: var(--text-mid);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.active {
+    border-color: var(--green-400);
+    background: var(--green-50);
+    color: var(--green-800);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container">
+    <p class="section-label"><i class="ph ph-chart-bar"></i> Session History</p>
+    <h1>My Results</h1>
+    <p style="font-size:17px; color:var(--text-mid); margin-top:10px;">
+      Your crop recommendations and disease scans from this session.
+    </p>
+  </div>
+</div>
+
+<div class="container results-layout">
+
+  <!-- Stats row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ph ph-plant" style="color:var(--green-600);"></i></div>
+      <div class="stat-info">
+        <div class="stat-num" id="statCrop">0</div>
+        <div class="stat-label">Crop recommendations</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ph ph-magnifying-glass" style="color:var(--earth-400, #b8884a);"></i></div>
+      <div class="stat-info">
+        <div class="stat-num" id="statDisease">0</div>
+        <div class="stat-label">Disease scans</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ph ph-clock" style="color:var(--green-600);"></i></div>
+      <div class="stat-info">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total analyses</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter row -->
+  <div class="filter-row">
+    <span style="font-size:13px; font-weight:600; color:var(--text-mid);">Filter:</span>
+    <button class="filter-btn active" onclick="filterHistory('all')" id="filter-all">
+      <i class="ph ph-list"></i> All
+    </button>
+    <button class="filter-btn" onclick="filterHistory('crop')" id="filter-crop">
+      <i class="ph ph-plant"></i> Crop only
+    </button>
+    <button class="filter-btn" onclick="filterHistory('disease')" id="filter-disease">
+      <i class="ph ph-magnifying-glass"></i> Disease only
+    </button>
+    <button class="filter-btn" onclick="clearHistory()" style="margin-left:auto; color:#c0392b; border-color:#f0c0c0;">
+      <i class="ph ph-trash"></i> Clear history
+    </button>
+  </div>
+
+  <!-- History list -->
+  <div id="historyList"></div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const cropIcons = {
+    rice:'🌾', maize:'🌽', chickpea:'🫘', kidneybeans:'🫘', pigeonpeas:'🫘',
+    mothbeans:'🫘', mungbean:'🫘', blackgram:'🫘', lentil:'🫘',
+    pomegranate:'🍎', banana:'🍌', mango:'🥭', grapes:'🍇',
+    watermelon:'🍉', muskmelon:'🍈', apple:'🍏', orange:'🍊',
+    papaya:'🍈', coconut:'🥥', cotton:'🌿', jute:'🌿', coffee:'☕',
+  };
+
+  const diseaseIcons = {
+    tomato:'🍅', potato:'🥔', pepper:'🫑',
+    grape:'🍇', apple:'🍏', corn:'🌽', default:'🌿'
+  };
+
+  function getCropIcon(name) {
+    return cropIcons[name.toLowerCase().replace(/\s+/g,'')] || '🌱';
+  }
+
+  function getDiseaseIcon(cropName) {
+    const k = cropName.toLowerCase();
+    for (const [key, val] of Object.entries(diseaseIcons)) {
+      if (k.includes(key)) return val;
+    }
+    return diseaseIcons.default;
+  }
+
+  let currentFilter = 'all';
+
+function getHistory() {
+    return window._agriHistory || [];
+  }
+
+  function renderHistory(filter = 'all') {
+    const history = getHistory();
+    const list    = document.getElementById('historyList');
+
+    const cropCount    = history.filter(h => h.type === 'crop').length;
+    const diseaseCount = history.filter(h => h.type === 'disease').length;
+
+    document.getElementById('statCrop').textContent    = cropCount;
+    document.getElementById('statDisease').textContent = diseaseCount;
+    document.getElementById('statTotal').textContent   = history.length;
+
+    const filtered = filter === 'all' ? history : history.filter(h => h.type === filter);
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-history">
+          <i class="ph ph-clipboard-text" style="font-size:56px; color:var(--green-200); display:block; margin-bottom:16px;"></i>
+          <p style="font-size:16px; font-weight:600; color:var(--green-800); margin-bottom:8px;">No results yet</p>
+          <p style="font-size:14px; margin-bottom:24px;">Use the Crop Advisor or Disease Scan to generate results.</p>
+          <div style="display:flex; gap:12px; justify-content:center;">
+            <a href="/crop-recommendation" class="btn btn-primary">
+              Crop Advisor
+            </a>
+            <a href="/disease-detection" class="btn btn-earth">
+              Disease Scan
+            </a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = filtered.map((item, idx) => {
+      if (item.type === 'crop') {
+        const top  = item.data.crops[0];
+        const rest = item.data.crops.slice(1, 4);
+        const icon = getCropIcon(top?.name || '');
+        const pills = [
+          `<span class="crop-pill top">${icon} ${top?.name || '—'} · ${top?.confidence?.toFixed(1)}%</span>`,
+          ...rest.map(c => `<span class="crop-pill">${getCropIcon(c.name)} ${c.name} · ${c.confidence.toFixed(1)}%</span>`)
+        ].join('');
+
+        return `
+          <div class="history-item">
+            <div class="history-icon crop">
+              <i class="ph ph-plant" style="color:var(--green-600);"></i>
+            </div>
+            <div class="history-body">
+              <div class="history-title">
+                Crop Recommendation
+                <span class="badge badge-green" style="font-size:11px;">
+                  <i class="ph ph-check"></i> Complete
+                </span>
+              </div>
+              <div class="history-meta">
+                <span><i class="ph ph-thermometer"></i> ${item.data.input?.temperature}°C</span>
+                <span><i class="ph ph-drop"></i> ${item.data.input?.humidity}%</span>
+                <span><i class="ph ph-cloud-rain"></i> ${item.data.input?.rainfall}mm</span>
+                <span><i class="ph ph-flask"></i> pH ${item.data.input?.ph}</span>
+              </div>
+              <div class="crop-pills">${pills}</div>
+            </div>
+            <span class="history-time"><i class="ph ph-clock"></i> ${item.timestamp}</span>
+          </div>
+        `;
+      } else {
+        const icon   = getDiseaseIcon(item.data.crop || '');
+        const isHealthy = item.data.disease?.toLowerCase().includes('healthy');
+        return `
+          <div class="history-item">
+            <div class="history-icon disease">
+              <i class="ph ph-magnifying-glass" style="color:var(--earth-400, #b8884a);"></i>
+            </div>
+            <div class="history-body">
+              <div class="history-title">
+                Disease Scan — ${icon} ${item.data.crop || 'Unknown'}
+                <span class="badge ${isHealthy ? 'badge-green' : 'badge-earth'}" style="font-size:11px;">
+                  ${isHealthy ? '<i class="ph ph-check-circle"></i> Healthy' : '<i class="ph ph-warning"></i> Disease detected'}
+                </span>
+              </div>
+              <div class="history-meta">
+                <span><i class="ph ph-virus"></i> ${item.data.disease}</span>
+                <span><i class="ph ph-percent"></i> ${item.data.confidence?.toFixed(1)}% confidence</span>
+              </div>
+              <div style="margin-top:10px; font-size:13px; color:var(--text-mid); background:var(--green-50); padding:10px 14px; border-radius:var(--radius-md); line-height:1.6;">
+                <i class="ph ph-first-aid-kit" style="color:var(--green-600);"></i>
+                ${item.data.treatment}
+              </div>
+            </div>
+            <span class="history-time"><i class="ph ph-clock"></i> ${item.timestamp}</span>
+          </div>
+        `;
+      }
+    }).join('');
+  }
+
+  function filterHistory(type) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('filter-' + (type === 'all' ? 'all' : type))?.classList.add('active');
+    renderHistory(type);
+  }
+
+  function clearHistory() {
+    if (!confirm('Clear all session history?')) return;
+    window._agriHistory = [];
+    renderHistory(currentFilter);
+    showToast('History cleared', 'success');
+  }
+
+  // Render on page load
+  renderHistory('all');
+</script>
+{% endblock %}
