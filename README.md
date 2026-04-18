@@ -1,4 +1,4 @@
-# AgriSmart 🌿
+# AgriSmart
 **Smart Crop Recommendation System for Microclimates with Integrated Pest and Disease Detection**
 
 Final Year Project · W.M Hansaka Weerasekara (E201578) · London Metropolitan University
@@ -141,5 +141,4 @@ Open: http://localhost:5000
 
 ## Author
 W.M Hansaka Weerasekara · E201578  
-Supervisor: Ms. Ishani Gunaratne  
 Module: CS6P05ES

@@ -21,8 +21,7 @@ from PIL import Image
 
 MODEL_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ─── Treatment advice map ──────────────────────────────
-# Extend this as you add more classes from PlantVillage
+
 TREATMENT_MAP = {
     "Tomato___Early_blight":
         "Apply copper-based fungicide. Remove infected lower leaves. Avoid wetting foliage.",
@@ -51,7 +50,7 @@ DEFAULT_TREATMENT = (
     "Isolate affected plants to prevent spread."
 )
 
-# ─── Lazy loading ──────────────────────────────────────
+
 _model   = None
 _classes = None
 DEVICE   = torch.device("cuda" if torch.cuda.is_available() else "cpu")

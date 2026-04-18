@@ -142,7 +142,7 @@ def predict_sample(model, scaler, le):
         print(f"  {i+1}. {le.classes_[idx]:15s} {probs[idx]*100:.1f}%")
 
 
-# ─── Entry point ──────────────────────────────────
+
 
 if __name__ == "__main__":
     print("=" * 55)

@@ -1,10 +1,4 @@
-/* ═══════════════════════════════════════════════
-   AgriSmart — Main JS
-   Uses in-memory history instead of sessionStorage
-   to avoid Edge Tracking Prevention issues.
-   ═══════════════════════════════════════════════ */
 
-// ─── In-memory history store ──────────────────
 window._agriHistory = window._agriHistory || [];
 
 function saveToHistory(type, data) {

@@ -15,9 +15,7 @@ import shutil
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ══════════════════════════════════════════════════
-# Dataset 1: Crop Recommendation
-# ══════════════════════════════════════════════════
+
 
 def load_crop_dataset():
     print("📥 Downloading Crop Recommendation Dataset...")
@@ -51,9 +49,7 @@ def load_crop_dataset():
     return df
 
 
-# ══════════════════════════════════════════════════
-# Dataset 2: PlantVillage (Pest & Disease)
-# ══════════════════════════════════════════════════
+
 
 def load_disease_dataset():
     print("\n📥 Downloading PlantVillage Disease Dataset...")
@@ -83,7 +79,7 @@ def load_disease_dataset():
     return path
 
 
-# ══════════════════════════════════════════════════
+
 
 if __name__ == "__main__":
     print("=" * 55)
