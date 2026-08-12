@@ -131,14 +131,22 @@ Open: http://localhost:5000
 - Algorithm: Random Forest (200 trees) vs Gradient Boosting — best is auto-selected
 - Features: N, P, K, temperature, humidity, pH, rainfall
 - Target: 22 crop classes
+- 
+<img width="571" height="787" alt="Crop Adviser" src="https://github.com/user-attachments/assets/773408a5-f3a6-4c0b-8b35-5c7d224d60c3" />
+
+
 
 **Disease Detection**
 - Architecture: EfficientNet-B0 (pretrained ImageNet → fine-tuned on PlantVillage)
 - Classes: 38 disease/healthy categories across 14 crop species
 - Input: 224×224 RGB leaf image
 
+<img width="550" height="816" alt="Disease Scan" src="https://github.com/user-attachments/assets/483ce5ed-69f8-4c0a-9c57-5c2684ddf5bb" />
+
+
 ---
 
 ## Author
-W.M Hansaka Weerasekara · E201578  
-Module: CS6P05ES
+W.M Hansaka Weerasekara
+
+
